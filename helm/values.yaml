@@ -1,0 +1,26 @@
+operator:
+  containerSecurityContext:
+    readOnlyRootFilesystem: true
+  image:
+    repository: bitnamilegacy/grafana-operator
+
+grafana:
+  image:
+    repository: bitnamilegacy/grafana
+
+  config:
+    security:
+      admin_password: prom-operator
+
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hostname: grafana.kyndleit.example.com
+    tls: true
+    extraTls:
+      - hosts:
+          - grafana.kyndleit.example.com
+        secretName: monitoring-general-tls
+
+  labels:
+    dashboards: "ssp-grafana"
