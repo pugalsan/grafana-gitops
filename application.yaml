@@ -10,12 +10,41 @@ spec:
     chart: grafana-operator
     targetRevision: 4.9.37
     helm:
-      valueFiles:
-        - values.yaml
+      values: |
+        operator:
+          image:
+            registry: docker.io
+            repository: bitnami/grafana-operator
+            tag: 5.19.4
+          containerSecurityContext:
+            readOnlyRootFilesystem: true
+
+        grafana:
+          image:
+            registry: docker.io
+            repository: bitnami/grafana
+            tag: 10.4.2
+
+          config:
+            security:
+              admin_password: prom-operator
+
+          ingress:
+            enabled: true
+            ingressClassName: nginx
+            hostname: grafana.kyndleit.example.com
+            tls: true
+
+          labels:
+            dashboards: "ssp-grafana"
+
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
+
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
